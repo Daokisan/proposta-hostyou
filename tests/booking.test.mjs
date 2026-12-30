@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {today,earliest,addDays,blocked,parseDate,nights,check,quote} from '../js/booking.js';
+import {properties} from '../js/data.js';
+const p=properties[0], a=addDays(today(),2), b=addDays(today(),4);
+test('datas ISO válidas, calendário e fuso',()=>{assert.equal(nights(a,b),2);assert(Number.isNaN(parseDate('2027-02-30')));assert(earliest(p)>=today());});
+test('cotação soma taxas e aplica desconto somente às diárias',()=>{assert.deepEqual(quote(p,a,b,2,'HOSTYOU10'),{n:2,subtotal:1370,fee:90,discount:137,total:1323});assert.equal(quote(p,a,b,2,'INVALID').total,1460);});
+test('datas anteriores e intervalo insuficiente',()=>{assert.equal(check(p,addDays(today(),-1),b,2),'past');assert.equal(check(p,a,a,2),'length');assert.equal(check(p,a,addDays(a,1),2),'length');assert.equal(check(p,a,addDays(today(),366),2),'length');});
+test('limites de hóspedes e dados inválidos',()=>{assert.equal(check(p,a,b,p.guests+1),'guests');assert.equal(check(null,a,b,17),'guests');assert.equal(check(p,'2027-02-30',b,2),'dates');assert.equal(quote(p,a,b,0),null);});
+test('bloqueio demonstrativo de datas, consistente com o calendário',()=>{let [d]=blocked(p);assert.equal(check(p,addDays(d,-1),addDays(d,1),1),'blocked');assert.equal(check(p,addDays(d,-2),d,1),'blocked');assert.equal(check(p,d,addDays(d,2),1),'blocked');assert.equal(quote(p,d,addDays(d,2),1),null);});
+test('catálogo fictício íntegro',()=>{assert.equal(new Set(properties.map(x=>x.id)).size,properties.length);for(const x of properties){assert.equal(x.demo,true);assert.equal(x.photos.length,5);assert(x.price>0);assert(x.guests>=1);}});

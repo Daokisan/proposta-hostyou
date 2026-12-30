@@ -1,0 +1,11 @@
+import {localStore,sessionStore} from './storage.js';
+const params = new URLSearchParams(location.search);
+const saved=localStore.getItem('hostyou-language');
+export const lang=['pt','en','es'].includes(params.get('lang'))?params.get('lang'):['pt','en','es'].includes(saved)?saved:'pt';
+export const idx={pt:0,en:1,es:2}[lang];
+export const t=(pt,en,es)=>[pt,en,es][idx]??pt;
+export const tr=(arr)=>arr[idx]??arr[0];
+export const locale={pt:'pt-BR',en:'en-US',es:'es-ES'}[lang];
+export const money=n=>new Intl.NumberFormat(locale,{style:'currency',currency:'BRL',maximumFractionDigits:0}).format(n);
+export const dayText=d=>d?new Intl.DateTimeFormat(locale,{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}).format(new Date(d+'T12:00:00Z')):t('Adicionar datas','Add dates','Añadir fechas');
+export const href=(base,query={})=>{const p=new URLSearchParams(Object.entries(query).filter(([,v])=>v!==undefined&&v!==''&&v!==null));if(lang!=='pt')p.set('lang',lang);return base+(p.size?'?'+p.toString():'');};
